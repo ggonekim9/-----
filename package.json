@@ -1,0 +1,20 @@
+{
+  "name": "ai-translation-reader",
+  "version": "1.0.0",
+  "description": "AI实时翻译朗读器 - Chrome浏览器扩展",
+  "scripts": {
+    "config": "node generate-config.js",
+    "prebuild": "npm run config",
+    "build": "echo 'Building extension...'",
+    "dev": "npm run config && echo 'Development mode ready'"
+  },
+  "keywords": [
+    "chrome-extension",
+    "translation",
+    "tts",
+    "ai",
+    "deepseek"
+  ],
+  "author": "",
+  "license": "MIT"
+}

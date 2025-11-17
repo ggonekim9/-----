@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "AI实时翻译朗读器",
+  "version": "1.0.0",
+  "description": "实时翻译网页内容并提供语音朗读功能，支持AI模型增强",
+  
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting",
+    "tts",
+    "contextMenus"
+  ],
+  
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  
+  "background": {
+    "service_worker": "background.js"
+  },
+  
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["config.js", "content.js", "insight-enhancer.js", "translator-local.js"],
+      "css": ["styles.css"],
+      "run_at": "document_end"
+    }
+  ],
+  
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AI翻译朗读器",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  
+  "web_accessible_resources": [
+    {
+      "resources": ["translation-panel.html", "icons/*", "libs/transformers.min.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

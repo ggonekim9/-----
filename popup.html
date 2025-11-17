@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI翻译朗读器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      width: 380px;
+      min-height: 500px;
+      background: #f8f9fa;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      color: #333;
+    }
+    
+    /* 头部 */
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 16px 20px;
+      text-align: center;
+    }
+    
+    .header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0;
+    }
+    
+    /* 内容区 */
+    .content {
+      padding: 20px;
+    }
+    
+    .section {
+      background: white;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .section h3 {
+      font-size: 14px;
+      color: #495057;
+      margin-bottom: 12px;
+    }
+    
+    /* 输入框 */
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 80px;
+    }
+    
+    textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    /* 按钮 */
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    
+    button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #5a67d8;
+    }
+    
+    .btn-secondary {
+      background: #e9ecef;
+      color: #495057;
+    }
+    
+    .btn-secondary:hover {
+      background: #dee2e6;
+    }
+    
+    /* 结果区 */
+    .result {
+      margin-top: 12px;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 6px;
+      border-left: 3px solid #667eea;
+      display: none;
+      min-height: 60px;
+    }
+    
+    .result.show {
+      display: block;
+    }
+    
+    .result.loading {
+      color: #6c757d;
+      font-style: italic;
+    }
+    
+    .result.success {
+      background: #e8f5e9;
+      border-left-color: #4caf50;
+      color: #2e7d32;
+    }
+    
+    .result.error {
+      background: #ffebee;
+      border-left-color: #f44336;
+      color: #c62828;
+    }
+    
+    /* 总结区 */
+    .summary {
+      margin-top: 8px;
+      padding: 10px;
+      background: #fff3e0;
+      border-radius: 6px;
+      border-left: 3px solid #ff9800;
+      display: none;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    
+    .summary.show {
+      display: block;
+    }
+    
+    .summary-label {
+      font-weight: 600;
+      color: #e65100;
+      margin-bottom: 6px;
+      display: block;
+    }
+    
+    /* 选择框 */
+    select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 8px;
+      background: white;
+    }
+    
+    select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    /* 开关 */
+    .switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+    }
+    
+    .switch label {
+      font-size: 13px;
+      color: #495057;
+    }
+    
+    .switch input[type="checkbox"] {
+      width: 44px;
+      height: 24px;
+      appearance: none;
+      background: #cbd5e0;
+      border-radius: 12px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .switch input[type="checkbox"]:checked {
+      background: #667eea;
+    }
+    
+    .switch input[type="checkbox"]::before {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: white;
+      top: 2px;
+      left: 2px;
+      transition: left 0.2s;
+    }
+    
+    .switch input[type="checkbox"]:checked::before {
+      left: 22px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 头部 -->
+  <div class="header">
+    <h1>🤖 AI翻译朗读器</h1>
+  </div>
+  
+  <!-- 主内容 -->
+  <div class="content">
+    <!-- 快速翻译 -->
+    <div class="section">
+      <h3>📝 快速翻译</h3>
+      <textarea id="input-text" placeholder="输入要翻译的文本..."></textarea>
+      <div class="btn-group">
+        <button class="btn-primary" id="translate-btn">翻译</button>
+        <button class="btn-secondary" id="speak-btn" title="朗读">🔊</button>
+      </div>
+      <div class="summary" id="summary">
+        <span class="summary-label">💡 总结</span>
+        <div id="summary-text"></div>
+      </div>
+      <div class="result" id="result">翻译结果将显示在这里</div>
+    </div>
+    
+    <!-- 语言设置 -->
+    <div class="section">
+      <h3>🌍 语言设置</h3>
+      <select id="source-lang">
+        <option value="auto">自动检测</option>
+        <option value="zh-CN">中文</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+      </select>
+      <select id="target-lang">
+        <option value="zh-CN" selected>中文</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+      </select>
+    </div>
+    
+    <!-- 功能开关 -->
+    <div class="section">
+      <h3>⚙️ 功能设置</h3>
+      <div class="switch">
+        <label>🔧 翻译服务</label>
+        <select id="translation-provider" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ced4da;">
+          <option value="google">Google 翻译 (免费)</option>
+          <option value="local">本地模型 (离线)</option>
+          <option value="deepseek">DeepSeek AI</option>
+        </select>
+      </div>
+      <div id="local-model-selector" class="switch" style="display: none; margin-top: 8px;">
+        <label>📦 本地模型</label>
+        <select id="local-model-type" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ced4da;">
+          <option value="en-zh">英中翻译 (80MB) - 推荐</option>
+          <option value="m2m100">100种语言 (418MB)</option>
+          <option value="nllb-600m">200种语言 (600MB)</option>
+        </select>
+      </div>
+      <div class="switch">
+        <label>🤖 DeepSeek智能总结 (需API密钥)</label>
+        <input type="checkbox" id="summary-toggle">
+      </div>
+      <div class="switch">
+        <label>💡 个人见解增强</label>
+        <input type="checkbox" id="insight-toggle">
+      </div>
+      <div class="switch">
+        <label>自动朗读翻译</label>
+        <input type="checkbox" id="auto-read-toggle">
+      </div>
+      <div id="local-model-info" style="display: none; margin-top: 10px; padding: 10px; background: #e3f2fd; border-radius: 6px; font-size: 12px;">
+        <strong>📦 本地模型说明:</strong><br>
+        <span id="model-info-text">
+          • 首次使用需下载约80MB模型<br>
+          • 完全离线运行，保护隐私<br>
+          • 模型会缓存，后续使用更快<br>
+          • 建议在WiFi环境下首次加载
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
